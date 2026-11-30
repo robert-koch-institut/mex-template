@@ -9,7 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- release workflow prepends a copy-pastable chat announcement to the github release notes
+
 ### Changes
+
+- update mex-release to 1.7.0 for the `get-announcement` command
 
 ### Deprecated
 
