@@ -10,6 +10,7 @@ WORKDIR /build
 ENV UV_COMPILE_BYTECODE=1
 ENV UV_LINK_MODE=copy
 ENV UV_PYTHON_DOWNLOADS=0
+ENV UV_PROJECT_ENVIRONMENT=/app/.venv
 
 RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=uv.lock,target=uv.lock \
@@ -33,7 +34,8 @@ ENV PYTHONOPTIMIZE=1
 
 WORKDIR /app
 
-COPY --from=builder --chown=10001:10001 /build/.venv /app/.venv
+COPY --from=builder --chown=10001:10001 /app/.venv /app/.venv
+ENV PATH="/app/.venv/bin:$PATH"
 
 USER 10001
 
