@@ -67,12 +67,12 @@ components of the MEx project are open-sourced under the same license as well.
 
 - starting a new project using this template is easy
 - go to your home / code folder
-- run `cruft create https://github.com/robert-koch-institut/mex-template`
+- run `uvx cruft create https://github.com/robert-koch-institut/mex-template`
 - fill in the prompted values
 
 ### Update existing
 
 - there are two tools to help you update the boilerplate of existing projects
 - go to your local checkout of a project using this template
-- `cruft diff` shows you the difference between the template an your local files
-- `cruft update` will attempt to update the boilerplate files and content automatically
+- `uv run cruft diff` shows you the difference between the template an your local files
+- `uv run cruft update` will attempt to update the boilerplate files and content automatically
