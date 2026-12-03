@@ -7,13 +7,14 @@ SHELL := /bin/bash
 LATEST = $(shell git describe --tags $(shell git rev-list --tags --max-count=1))
 PWD = $(shell pwd)
 
-UV := $(shell command -v uv 2> /dev/null)
+UV_VERSION := 0.13.12
+UV_BIN := $(shell command -v uv 2> /dev/null)
+CURRENT_UV_VERSION := $(if $(UV_BIN),$(word 2,$(shell uv --version 2> /dev/null)))
 
 ensure-uv:
-ifndef UV
-	# install uv if not installed yet
-	@echo "uv not found. Installing..."
-	curl -LsSf https://astral.sh/uv/install.sh | sh
+ifneq ($(CURRENT_UV_VERSION),$(UV_VERSION))
+	@echo "Installing uv $(UV_VERSION) (found: $(or $(CURRENT_UV_VERSION),none))..."
+	curl -LsSf https://astral.sh/uv/$(UV_VERSION)/install.sh | sh
 endif
 
 hooks:
