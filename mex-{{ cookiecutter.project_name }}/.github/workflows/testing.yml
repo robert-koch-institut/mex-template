@@ -12,11 +12,8 @@ on:
   workflow_dispatch:
 
 env:
-  PIP_DISABLE_PIP_VERSION_CHECK: on
-  PIP_NO_CLEAN: on
-  PIP_NO_INPUT: on
-  PIP_PREFER_BINARY: on
   PY_COLORS: "1"
+  UV_LINK_MODE: copy
 
 concurrency:
   group: {% raw %}${{ github.workflow }}-${{ github.ref }}{% endraw %}
@@ -41,25 +38,12 @@ jobs:
       - name: Start containers
         run: docker compose up --detach placeholder
 
-      - name: Cache requirements
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        env:
-          cache-name: cache-requirements
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v.10.4.2
         with:
-          path: ~/.cache/pip
-          {% raw %}key: ${{ env.cache-name }}-${{ hashFiles('requirements.txt') }}{% endraw %}
-          restore-keys: |
-            {% raw %}${{ env.cache-name }}-{% endraw %}
-
-      - name: Cache environment
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        env:
-          cache-name: cache-environment
-        with:
-          path: ~/.cache/uv
-          {% raw %}key: ${{ env.cache-name }}-${{ hashFiles('uv.lock') }}{% endraw %}
-          restore-keys: |
-            {% raw %}${{ env.cache-name }}-{% endraw %}
+          version: "0.13.12"
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
 
       - name: Setup python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -70,7 +54,7 @@ jobs:
         run: |
           {% raw -%}
           echo ${{ matrix.python-version }} > .python-version
-          make install
+          uv sync --locked
           {%- endraw %}
 
       - name: Wait for container readiness

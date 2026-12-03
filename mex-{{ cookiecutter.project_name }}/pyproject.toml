@@ -24,6 +24,7 @@ dev = [
     "pytest-xdist>=3",
     "pytest>=9",
     "ruff>=0.16",
+    "sigstore>=4.5.1",
     "sphinx>=9",
 ]
 
