@@ -10,12 +10,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - additional angular specific ignore paths
+- auto-check and auto-install of uv version
 
 ### Changes
+
+- moved dependencies from requirements.txt to dev dependencies in pyproject.toml
+  - except for uv
+- updated docs to reflect new tool usage
 
 ### Deprecated
 
 ### Removed
+
+- requirements.txt
+- pip dependency
 
 ### Fixed
 
