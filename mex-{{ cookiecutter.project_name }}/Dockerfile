@@ -2,17 +2,23 @@
 
 FROM python:{{ cookiecutter.python_version_max }} AS builder
 
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+
 WORKDIR /build
 
-ENV PIP_DISABLE_PIP_VERSION_CHECK=on
-ENV PIP_NO_INPUT=on
-ENV PIP_PREFER_BINARY=on
-ENV PIP_PROGRESS_BAR=off
+# Compile bytecode for faster startup and ensure uv copies wheels instead of hardlinking across layers
+ENV UV_COMPILE_BYTECODE=1
+ENV UV_LINK_MODE=copy
+ENV UV_PYTHON_DOWNLOADS=0
+
+RUN --mount=type=cache,target=/root/.cache/uv \
+    --mount=type=bind,source=uv.lock,target=uv.lock \
+    --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
+    uv sync --locked --no-install-project --no-dev
 
 COPY . .
-
-RUN pip install --no-cache-dir -r requirements.txt
-RUN uv export --no-dev --no-editable | uv pip install --system --no-deps -r -
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --locked --no-editable --no-dev
 
 FROM python:{{ cookiecutter.python_version_max }}-slim
 
@@ -27,8 +33,7 @@ ENV PYTHONOPTIMIZE=1
 
 WORKDIR /app
 
-COPY --from=builder /usr/local/lib/python{{ cookiecutter.python_version_max }}/site-packages /usr/local/lib/python{{ cookiecutter.python_version_max }}/site-packages
-COPY --from=builder /usr/local/bin/{{ cookiecutter.project_name }} /usr/local/bin/{{ cookiecutter.project_name }}
+COPY --from=builder --chown=10001:10001 /build/.venv /app/.venv
 
 USER 10001
 
