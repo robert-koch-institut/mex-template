@@ -13,13 +13,18 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "cruft>=2.16.0",
     "ipdb>=0.13",
+    "mex-release>=1.7.0",
     "mypy>=1",
+    "pre-commit-uv>=4.4.3",
+    "pre-commit>=4.7.0",
     "pytest-cov>=7",
     "pytest-random-order>=1",
     "pytest-xdist>=3",
     "pytest>=9",
     "ruff>=0.16",
+    "sigstore>=4.5.1",
     "sphinx>=9",
 ]
 
