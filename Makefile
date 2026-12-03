@@ -4,7 +4,7 @@ all: install lint
 SHELL := /bin/bash
 .SHELLFLAGS := -ec
 
-UV := $(shell command -v uv 2> /devv/null)
+UV := $(shell command -v uv 2> /dev/null)
 
 ensure-uv:
 ifndef UV

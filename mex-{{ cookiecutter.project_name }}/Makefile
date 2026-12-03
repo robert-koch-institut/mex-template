@@ -7,7 +7,7 @@ SHELL := /bin/bash
 LATEST = $(shell git describe --tags $(shell git rev-list --tags --max-count=1))
 PWD = $(shell pwd)
 
-UV := $(shell command -v uv 2> /devv/null)
+UV := $(shell command -v uv 2> /dev/null)
 
 ensure-uv:
 ifndef UV
