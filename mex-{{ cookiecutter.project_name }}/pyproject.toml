@@ -21,6 +21,11 @@ dev = [
     "pytest>=9",
     "ruff>=0.16",
     "sphinx>=9",
+    "cruft>=2.16.0",
+    "mex-release>=1.7.0",
+    "pre-commit>=4.7.0",
+    "pre-commit-uv>=4.4.3",
+    "sigstore>=4.5.1",
 ]
 
 [project.scripts]
