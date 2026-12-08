@@ -47,18 +47,16 @@ jobs:
             ~/.local/bin/uv
             ~/.local/bin/uvx
             ~/.cache/uv
-          {% raw %}key: uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-${{ hashFiles('uv.lock') }}{% endraw %}
+          key: uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-${{ hashFiles('uv.lock') }}
           restore-keys: |
-            {% raw %}uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-{% endraw %}
-            {% raw %}uv-${{ runner.os }}-{% endraw %}
+            uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-
+            uv-${{ runner.os }}-
 
       - name: Install dependencies
         run: |
-        {% raw -%}
-        echo ${{ matrix.python-version }} > .python-version
-        echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-        make install
-        {%- endraw %}
+          echo ${{ matrix.python-version }} > .python-version
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          make install
 
       - name: Run linters
         run: make lint
