@@ -3,15 +3,16 @@
     "customManagers": [
         {
             "customType": "regex",
-            "datasourceTemplate": "github-runners",
-            "description": "Templated workflows contain jinja and are not valid YAML, so the github-actions manager falls back to a regex extractor that ignores runs-on; track the runner images here instead",
+            "datasourceTemplate": "github-releases",
+            "depNameTemplate": "astral-sh/uv",
+            "description": "Track pinned uv version in the template repository's own Makefile and mex.bat",
             "managerFilePatterns": [
-                "/^mex-\\{\\{ cookiecutter\\.project_name \\}\\}/\\.github/workflows/[^/]+\\.ya?ml$/"
+                "/^Makefile$/",
+                "/^mex\\.bat$/"
             ],
             "matchStrings": [
-                "runs-on:\\s+(?<depName>ubuntu)-(?<currentValue>\\d+\\.\\d+)"
-            ],
-            "versioningTemplate": "docker"
+                "UV_VERSION\\s*:?=\\s*(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)"
+            ]
         }
     ],
     "dependencyDashboard": true,
@@ -22,10 +23,12 @@
         "github-actions",
         "html",
         "pep621",
-        "pip_requirements",
         "pre-commit"
     ],
     "gitAuthor": "RKIMetadataExchange <mex@rki.de>",
+    "ignorePaths": [
+        "mex-{{ cookiecutter.project_name }}/**"
+    ],
     "lockFileMaintenance": {
         "enabled": true,
         "schedule": [
@@ -70,10 +73,11 @@
             ]
         },
         {
-            "description": "Group runner image updates of templated workflows with the other GitHub Actions updates",
-            "groupName": "github-actions",
-            "matchDatasources": [
-                "github-runners"
+            "description": "Group all uv version bumps across Makefile, mex.bat, Dockerfile, and GitHub Actions into a single PR",
+            "groupName": "uv",
+            "matchPackageNames": [
+                "astral-sh/uv",
+                "ghcr.io/astral-sh/uv"
             ]
         },
         {
@@ -81,8 +85,7 @@
             "groupName": "python non-major",
             "matchCurrentVersion": "!/^0/",
             "matchManagers": [
-                "pep621",
-                "pip_requirements"
+                "pep621"
             ],
             "matchUpdateTypes": [
                 "minor",
@@ -92,10 +95,13 @@
             ]
         },
         {
-            "description": "Group meta-requirements and pre-commit hooks into a single PR every other week, keeping tools in sync with their hooks",
+            "description": "Group dev dependencies and pre-commit hooks into a single PR every other week, keeping tools in sync with their hooks",
             "groupName": "tooling",
+            "matchDepTypes": [
+                "dev"
+            ],
             "matchManagers": [
-                "pip_requirements",
+                "pep621",
                 "pre-commit"
             ],
             "schedule": [
