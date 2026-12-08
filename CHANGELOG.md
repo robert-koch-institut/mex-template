@@ -32,6 +32,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+## [2.2.0] - 2026-12-08
+
+### Added
+
+- release workflow prepends a copy-pastable chat announcement to the github release notes
+- additional angular specific ignore paths
+
+### Changes
+
+- update mex-release to 1.7.0 for the `get-announcement` command
+- also show container logs when testing step is cancelled
+
 ## [2.1.0] - 2026-11-09
 
 ### Added
