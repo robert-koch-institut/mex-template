@@ -36,16 +36,6 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Cache environment
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        env:
-          cache-name: cache-environment
-        with:
-          path: ~/.cache/uv
-          {% raw %}key: ${{ env.cache-name }}-${{ hashFiles('uv.lock') }}{% endraw %}
-          restore-keys: |
-            {% raw %}${{ env.cache-name }}-{% endraw %}
-
       - name: Cache pre-commit
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         env:
@@ -56,23 +46,29 @@ jobs:
           restore-keys: |
             {% raw %}${{ env.cache-name }}-{% endraw %}
 
-      - name: Setup uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v.10.4.2
-        with:
-          version: "0.13.12"
-          enable-cache: true
-          cache-dependency-glob: "uv.lock"
-
       - name: Setup python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "{{ cookiecutter.python_version_max }}"
 
-      - name: Install requirements
+      - name: Cache uv and packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.local/bin/uv
+            ~/.local/bin/uvx
+            ~/.cache/uv
+          key: {% raw %}uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-${{ hashFiles('uv.lock') }}{% endraw %}
+          restore-keys: |
+            {% raw %}uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-{% endraw %}
+            {% raw %}uv-${{ runner.os }}-{% endraw %}
+
+      - name: Install dependencies
         run: |
           {% raw -%}
           echo ${{ matrix.python-version }} > .python-version
-          uv sync --locked
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          make install
           {%- endraw %}
 
       - name: Run linters
