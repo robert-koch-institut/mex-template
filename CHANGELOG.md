@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - except for uv
 - updated docs to reflect new tool usage
 - update mex-release to 1.7.0 for the `get-announcement` command
+- also show container logs when testing step is cancelled
 
 ### Deprecated
 
