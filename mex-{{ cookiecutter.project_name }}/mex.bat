@@ -25,6 +25,7 @@ if %errorlevel% equ 0 (
 if not "%CURRENT_UV_VERSION%"=="%UV_VERSION%" (
     if "%CURRENT_UV_VERSION%"=="" (set "FOUND=none") else (set "FOUND=%CURRENT_UV_VERSION%")
     echo Installing uv %UV_VERSION% ^(found: !FOUND!^)...
+    set "PSModulePath="
     powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/%UV_VERSION%/install.ps1 | iex"
     if %errorlevel% neq 0 exit /b %errorlevel%
     @REM Ensure uv's default Windows install directory is available in the current session
