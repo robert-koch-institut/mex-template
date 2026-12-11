@@ -2,7 +2,7 @@
 
 FROM python:{{ cookiecutter.python_version_max }} AS builder
 
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+COPY --from=ghcr.io/astral-sh/uv:0.13.12 /uv /uvx /bin/
 
 WORKDIR /build
 
