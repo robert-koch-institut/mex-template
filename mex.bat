@@ -3,11 +3,15 @@ setlocal EnableDelayedExpansion
 
 set target=%1
 
+set "TRUSTED_PACKAGES=mex-release"
+set "VERIFY_DIR=.verify_dist"
 set "UV_VERSION=0.13.12"
 
 if "%target%"=="ensure-uv" goto ensure-uv
 if "%target%"=="hooks" goto hooks
 if "%target%"=="install" goto install
+if "%target%"=="sync" goto sync
+if "%target%"=="verify" goto verify
 if "%target%"=="lint" goto lint
 echo invalid argument %target%
 exit /b 1
@@ -40,7 +44,7 @@ if "%CI%"=="" (
 exit /b 0
 
 
-:install
+:sync
 call :ensure-uv
 if %errorlevel% neq 0 exit /b %errorlevel%
 
@@ -51,6 +55,93 @@ if %errorlevel% neq 0 exit /b %errorlevel%
 
 call :hooks
 exit /b %errorlevel%
+
+
+:install
+call :sync
+if %errorlevel% neq 0 exit /b %errorlevel%
+
+call :verify_only
+exit /b %errorlevel%
+
+
+:verify
+call :sync
+if %errorlevel% neq 0 exit /b %errorlevel%
+
+call :verify_only
+exit /b %errorlevel%
+
+
+:verify_only
+@REM Safety guard matching the Makefile: never allow empty or root path
+if "%VERIFY_DIR%"=="" (
+    echo Error: VERIFY_DIR is empty or invalid.
+    exit /b 1
+)
+if "%VERIFY_DIR%"=="\" (
+    echo Error: VERIFY_DIR is invalid.
+    exit /b 1
+)
+if "%VERIFY_DIR%"=="/" (
+    echo Error: VERIFY_DIR is invalid.
+    exit /b 1
+)
+
+echo Verifying PyPI attestations for %TRUSTED_PACKAGES%
+if not exist "%VERIFY_DIR%" mkdir "%VERIFY_DIR%"
+del /q "%VERIFY_DIR%\*" 2>nul
+
+for %%p in (%TRUSTED_PACKAGES%) do (
+    echo -^> Checking %%p...
+    set "VERSION="
+    for /f "tokens=2" %%v in ('uv pip show %%p 2^>nul ^| findstr /b "Version:"') do (
+        set "VERSION=%%v"
+    )
+    if "!VERSION!"=="" (
+        echo Error: %%p is not installed in the current environment.
+        call :cleanup_verify_dir
+        exit /b 1
+    )
+
+    uvx --from pip pip download "%%p==!VERSION!" --no-deps --dest "%VERIFY_DIR%" --quiet
+    if !errorlevel! neq 0 (
+        call :cleanup_verify_dir
+        exit /b !errorlevel!
+    )
+
+    set "FOUND=0"
+    for %%f in ("%VERIFY_DIR%\*") do (
+        if exist "%%f" (
+            set "FOUND=1"
+            echo    Verifying %%f
+            uvx pypi-attestations verify pypi --repository https://github.com/robert-koch-institut/%%p "%%f"
+            if !errorlevel! neq 0 (
+                call :cleanup_verify_dir
+                exit /b !errorlevel!
+            )
+        )
+    )
+
+    if "!FOUND!"=="0" (
+        echo Error: No distribution file found in %VERIFY_DIR% for %%p==!VERSION!.
+        call :cleanup_verify_dir
+        exit /b 1
+    )
+
+    del /q "%VERIFY_DIR%\*" 2>nul
+)
+
+call :cleanup_verify_dir
+echo All specified package attestations verified.
+exit /b 0
+
+
+:cleanup_verify_dir
+if not "%VERIFY_DIR%"=="" if not "%VERIFY_DIR%"=="\" if not "%VERIFY_DIR%"=="/" (
+    if exist "%VERIFY_DIR%" rmdir /s /q "%VERIFY_DIR%" 2>nul
+)
+exit /b 0
 
 
 :lint
