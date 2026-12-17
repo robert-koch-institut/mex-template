@@ -1,4 +1,4 @@
-.PHONY: all ensure-uv hooks install lint verify
+.PHONY: all ensure-uv hooks install sync lint verify
 all: install lint
 
 SHELL := /bin/bash
@@ -24,7 +24,9 @@ hooks:
 		uv run pre-commit install; \
 	fi; \
 
-install: ensure-uv hooks
+install: verify
+
+sync: ensure-uv hooks
 	@# install packages from lock file in local virtual environment
 	@ echo installing package; \
 	uv sync; \
@@ -34,7 +36,7 @@ lint:
 	@ echo linting all files; \
 	uv run pre-commit run --all-files; \
 
-verify: install
+verify: sync
 	@# verify attestations of explicitly listed packages
 	@if [ -z "$(VERIFY_DIR)" ] || [ "$(VERIFY_DIR)" = "/" ]; then \
 		echo "Error: VERIFY_DIR is empty or invalid."; \
