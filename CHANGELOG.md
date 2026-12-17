@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - release workflow prepends a copy-pastable chat announcement to the github release notes
 - additional angular specific ignore paths
 - auto-check and auto-install of uv version
+- verification of mex python packages in makefile, bat script and dockerfile
 
 ### Changes
 

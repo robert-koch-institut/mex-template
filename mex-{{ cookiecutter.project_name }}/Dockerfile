@@ -12,10 +12,41 @@ ENV UV_LINK_MODE=copy
 ENV UV_PYTHON_DOWNLOADS=0
 ENV UV_PROJECT_ENVIRONMENT=/app/.venv
 
+ARG TRUSTED_PACKAGES="mex-common"
+
 RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=uv.lock,target=uv.lock \
     --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
     uv sync --locked --no-install-project --no-dev
+
+# Verify PyPI attestations for trusted packages
+RUN --mount=type=cache,target=/root/.cache/uv \
+    set -eu; \
+    tmp_dir="$(mktemp -d)"; \
+    trap 'rm -rf "$tmp_dir"' EXIT; \
+    for pkg in $TRUSTED_PACKAGES; do \
+        echo "-> Checking $pkg..."; \
+        version="$(uv pip show --python "$UV_PROJECT_ENVIRONMENT/bin/python" "$pkg" | awk '/^Version:/ {print $2}')"; \
+        if [ -z "$version" ]; then \
+            echo "Error: $pkg is not installed in $UV_PROJECT_ENVIRONMENT."; \
+            exit 1; \
+        fi; \
+        uvx --from pip pip download "$pkg==$version" --no-deps --dest "$tmp_dir" --quiet; \
+        found=0; \
+        for file in "$tmp_dir"/*; do \
+            if [ -f "$file" ]; then \
+                found=1; \
+                echo "   Verifying $file"; \
+                uvx pypi-attestations verify pypi --repository "https://github.com/robert-koch-institut/$pkg" "$file"; \
+            fi; \
+        done; \
+        if [ "$found" -eq 0 ]; then \
+            echo "Error: No distribution file found for $pkg==$version."; \
+            exit 1; \
+        fi; \
+        rm -f -- "$tmp_dir"/*; \
+    done; \
+    echo "All specified package attestations verified."
 
 COPY . .
 RUN --mount=type=cache,target=/root/.cache/uv \
