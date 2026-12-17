@@ -115,7 +115,11 @@ for %%p in (%TRUSTED_PACKAGES%) do (
         if exist "%%f" (
             set "FOUND=1"
             echo    Verifying %%f
-            uvx pypi-attestations verify pypi --repository https://github.com/robert-koch-institut/%%p "%%f"
+            if defined HTTPS_PROXY (
+                uvx --from pypi-attestations python -c "import os, urllib3, sys; p = urllib3.ProxyManager(os.environ['HTTPS_PROXY']); urllib3.request = p.request; from pypi_attestations._cli import main; sys.exit(main())" verify pypi --repository https://github.com/robert-koch-institut/%%p "%%f"
+            ) else (
+                uvx pypi-attestations verify pypi --repository https://github.com/robert-koch-institut/%%p "%%f"
+            )
             if !errorlevel! neq 0 (
                 call :cleanup_verify_dir
                 exit /b !errorlevel!
