@@ -1,4 +1,4 @@
-.PHONY: all ensure-uv hooks install sync lint verify
+.PHONY: all ensure-uv hooks install sync verify lint
 all: install lint
 
 SHELL := /bin/bash
@@ -31,13 +31,9 @@ sync: ensure-uv hooks
 	@ echo installing package; \
 	uv sync; \
 
-lint:
-	@# run the lint hooks from pre-commit on all files
-	@ echo linting all files; \
-	uv run pre-commit run --all-files; \
-
 verify: sync
 	@# verify attestations of explicitly listed packages
+	@# safety guard: never allow empty or root path
 	@if [ -z "$(VERIFY_DIR)" ] || [ "$(VERIFY_DIR)" = "/" ]; then \
 		echo "Error: VERIFY_DIR is empty or invalid."; \
 		exit 1; \
@@ -70,3 +66,8 @@ verify: sync
 	done
 	@rmdir $(VERIFY_DIR)
 	@echo "All specified package attestations verified."
+
+lint:
+	@# run the lint hooks from pre-commit on all files
+	@ echo linting all files; \
+	uv run pre-commit run --all-files; \

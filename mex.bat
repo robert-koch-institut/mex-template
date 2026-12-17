@@ -5,6 +5,7 @@ set target=%1
 
 set "TRUSTED_PACKAGES=mex-release"
 set "VERIFY_DIR=.verify_dist"
+
 set "UV_VERSION=0.13.12"
 
 if "%target%"=="ensure-uv" goto ensure-uv
@@ -74,7 +75,7 @@ exit /b %errorlevel%
 
 
 :verify_only
-@REM Safety guard matching the Makefile: never allow empty or root path
+@REM safety guard: never allow empty or root path
 if "%VERIFY_DIR%"=="" (
     echo Error: VERIFY_DIR is empty or invalid.
     exit /b 1
