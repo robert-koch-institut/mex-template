@@ -29,6 +29,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- quote the templated `[project.scripts]` key so the template's pyproject.toml is
+  valid toml and dependabot's dependency graph can parse it
+
 ### Security
 
 ## [2.2.0] - 2026-12-08
