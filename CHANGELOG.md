@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+### Changes
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [2.3.0] - 2026-12-21
+
+### Added
+
 - release workflow prepends a copy-pastable chat announcement to the github release notes
 - additional angular specific ignore paths
 - auto-check and auto-install of uv version
@@ -20,16 +34,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - updated docs to reflect new tool usage
 - explicitly specify supported python environments
 
-### Deprecated
-
 ### Removed
 
 - requirements.txt
 - pip dependency
-
-### Fixed
-
-### Security
 
 ## [2.2.0] - 2026-12-08
 
