@@ -208,7 +208,7 @@ jobs:
             -f tag_name="${TAG}" --jq .body > notes.md
           {
             printf '## Announcement\n\n```markdown\n'
-            mex get-announcement notes.md
+            uv run mex get-announcement notes.md
             printf '```\n\n'
             cat notes.md
           } > release.md
