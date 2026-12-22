@@ -12,12 +12,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changes
 
 - remove unneeded fetch-depth settings from github workflows
+- update license year to 2027
 
 ### Deprecated
 
 ### Removed
 
 ### Fixed
+
+- mex.bat no longer aborts after installing uv and reports pre-commit install failures
+- check out the release tag in distribute job, so artifacts get the new version
 
 ### Security
 
