@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- check out the release tag in distribute job, so artifacts get the new version
+
 ### Security
 
 ## [2.4.0] - 2026-12-22
