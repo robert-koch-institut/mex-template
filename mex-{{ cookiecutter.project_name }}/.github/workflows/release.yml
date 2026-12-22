@@ -51,10 +51,10 @@ jobs:
             ~/.local/bin/uv
             ~/.local/bin/uvx
             ~/.cache/uv
-          key: {% raw %}uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-${{ hashFiles('uv.lock') }}{% endraw %}
+          key: {% raw %}uv-${{ runner.os }}-{% endraw %}{{ cookiecutter.python_version_max }}-{% raw %}${{ hashFiles('Makefile') }}-${{ hashFiles('uv.lock') }}{% endraw %}
           restore-keys: |
-            {% raw %}uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-{% endraw %}
-            {% raw %}uv-${{ runner.os }}-{% endraw %}
+            {% raw %}uv-${{ runner.os }}-{% endraw %}{{ cookiecutter.python_version_max }}-{% raw %}${{ hashFiles('Makefile') }}-{% endraw %}
+            {% raw %}uv-${{ runner.os }}-{% endraw %}{{ cookiecutter.python_version_max }}-
 
       - name: Install dependencies
         run: |
@@ -98,6 +98,10 @@ jobs:
           {% raw %}ref: ${{ needs.release.outputs.tag }}{% endraw %}
           persist-credentials: false
 
+      - name: Resolve release commit
+        id: commit
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
       - name: Login to container registry
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
@@ -114,7 +118,7 @@ jobs:
           context: .
           push: true
           tags: |
-            {% raw -%}${{ env.IMAGE }}:${{ github.sha }}{%- endraw %}
+            {% raw -%}${{ env.IMAGE }}:${{ steps.commit.outputs.sha }}{%- endraw %}
           outputs: type=image,oci-mediatypes=true
 
       - name: Install cosign
@@ -174,10 +178,10 @@ jobs:
             ~/.local/bin/uv
             ~/.local/bin/uvx
             ~/.cache/uv
-          key: {% raw %}uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-${{ hashFiles('uv.lock') }}{% endraw %}
+          key: {% raw %}uv-${{ runner.os }}-{% endraw %}{{ cookiecutter.python_version_max }}-{% raw %}${{ hashFiles('Makefile') }}-${{ hashFiles('uv.lock') }}{% endraw %}
           restore-keys: |
-            {% raw %}uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-{% endraw %}
-            {% raw %}uv-${{ runner.os }}-{% endraw %}
+            {% raw %}uv-${{ runner.os }}-{% endraw %}{{ cookiecutter.python_version_max }}-{% raw %}${{ hashFiles('Makefile') }}-{% endraw %}
+            {% raw %}uv-${{ runner.os }}-{% endraw %}{{ cookiecutter.python_version_max }}-
 
       - name: Install dependencies
         run: |
@@ -187,14 +191,18 @@ jobs:
       - name: Build wheel and sdist distros
         run: |
           uv build --out-dir dist
+
+      - name: Sign Python release artifacts
+        run: |
+          # keep signatures out of dist, because everything in there goes to PyPI
+          mkdir signatures
+          uv run sigstore sign --output-directory signatures dist/*
 {% if cookiecutter.publish_to_pypi %}
       - name: Publish distribution to PyPI
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          skip-existing: true  # allow re-running the job after a later step failed
 {% endif %}
-      - name: Sign Python release artifacts
-        run: |
-          uv run sigstore sign dist/*
-
       - name: Draft release announcement
         env:
           GH_TOKEN: {% raw %}${{ secrets.GITHUB_TOKEN }}{% endraw %}
@@ -219,5 +227,6 @@ jobs:
         run: |
           {% raw -%}
           gh release create "${TAG}" \
-          --notes-file release.md --latest --verify-tag dist/*
+          --notes-file release.md --latest --verify-tag \
+          dist/*.whl dist/*.tar.gz signatures/*
           {%- endraw %}

@@ -3,7 +3,6 @@ name: Testing
 on:
   push:
     branches: ["main"]
-    tags: ["**"]
   pull_request:
     types:
       - opened
@@ -46,10 +45,10 @@ jobs:
             ~/.local/bin/uv
             ~/.local/bin/uvx
             ~/.cache/uv
-          key: uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-${{ hashFiles('uv.lock') }}
+          key: uv-smoke-${{ runner.os }}-3.15-${{ hashFiles('Makefile') }}-${{ hashFiles('uv.lock', 'mex-*/pyproject.toml') }}
           restore-keys: |
-            uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-
-            uv-${{ runner.os }}-
+            uv-smoke-${{ runner.os }}-3.15-${{ hashFiles('Makefile') }}-
+            uv-smoke-${{ runner.os }}-3.15-
 
       - name: Install dependencies
         run: |
@@ -70,4 +69,4 @@ jobs:
       - name: Cleanup containers
         if: always()
         working-directory: work/mex-test
-        run: docker compose down --volumes --remove-orphans
+        run: docker compose down --timeout 0 --volumes --remove-orphans

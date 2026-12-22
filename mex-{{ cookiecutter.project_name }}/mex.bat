@@ -3,7 +3,7 @@ setlocal EnableDelayedExpansion
 
 set target=%1
 
-set "UV_VERSION=0.13.12"
+set "UV_VERSION=0.13.15"
 
 if "%target%"=="ensure-uv" goto ensure-uv
 if "%target%"=="hooks" goto hooks

@@ -6,7 +6,7 @@ services:
     ports:
       - 8080:8080
     healthcheck:
-      test: [ "CMD", "curl", "http://0.0.0.0:8080/_system/check" ]
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/_system/check', timeout=3)" ]
       interval: 60s
       timeout: 5s
       retries: 5
@@ -18,9 +18,10 @@ services:
   placeholder:
     image: alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
     command: [ "sleep", "infinity" ]
+    init: true
     healthcheck:
       test: [ "CMD", "true" ]
-      interval: 5s
+      interval: 1s
       timeout: 3s
       retries: 3
 {%- if cookiecutter.containerize %}
