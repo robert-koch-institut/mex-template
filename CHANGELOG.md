@@ -11,6 +11,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changes
 
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [2.5.0] - 2026-12-22
+
+### Changes
+
 - remove unneeded fetch-depth settings from github workflows
 - update license year to 2027
 - cache uv packages per python version and set up the python version under test
@@ -21,8 +33,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - limit trivy results to the configured severities
 - sign python artifacts before publishing and allow re-running a failed distribute job
 - update uv and codeql-action in the template to match this repository
-
-### Deprecated
 
 ### Removed
 
@@ -41,8 +51,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - use python instead of missing curl for the compose healthcheck
 - compile bytecode with the optimization level used at runtime
 - run mypy pre-commit hook on pyproject.toml changes
-
-### Security
 
 ## [2.4.0] - 2026-12-22
 
