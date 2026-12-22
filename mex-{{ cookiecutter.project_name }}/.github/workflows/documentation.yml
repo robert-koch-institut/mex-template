@@ -38,10 +38,10 @@ jobs:
             ~/.local/bin/uv
             ~/.local/bin/uvx
             ~/.cache/uv
-          key: {% raw %}uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-${{ hashFiles('uv.lock') }}{% endraw %}
+          key: {% raw %}uv-${{ runner.os }}-{% endraw %}{{ cookiecutter.python_version_max }}-{% raw %}${{ hashFiles('Makefile') }}-${{ hashFiles('uv.lock') }}{% endraw %}
           restore-keys: |
-            {% raw %}uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-{% endraw %}
-            {% raw %}uv-${{ runner.os }}-{% endraw %}
+            {% raw %}uv-${{ runner.os }}-{% endraw %}{{ cookiecutter.python_version_max }}-{% raw %}${{ hashFiles('Makefile') }}-{% endraw %}
+            {% raw %}uv-${{ runner.os }}-{% endraw %}{{ cookiecutter.python_version_max }}-
 
       - name: Install dependencies
         run: |

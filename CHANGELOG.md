@@ -13,15 +13,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - remove unneeded fetch-depth settings from github workflows
 - update license year to 2027
+- cache uv packages per python version and set up the python version under test
+- cache packages of the rendered project in the template smoke test
+- stop and probe compose test services faster
+- run linting, testing, cve-scan and cookiecutter workflows only once per release
+- avoid needless checkouts and full clones in reviewing workflow
+- limit trivy results to the configured severities
+- sign python artifacts before publishing and allow re-running a failed distribute job
+- update uv and codeql-action in the template to match this repository
 
 ### Deprecated
 
 ### Removed
 
+- remove pre-commit cache from linting workflow, restoring it took longer than it saved
+- remove dependency installation from cve-scan workflow, trivy reads the lock file
+- remove manual trigger from reviewing workflow, it needs a pull request
+
 ### Fixed
 
 - mex.bat no longer aborts after installing uv and reports pre-commit install failures
 - check out the release tag in distribute job, so artifacts get the new version
+- fail linting when uv.lock is outdated, instead of silently updating it before the check
+- stop signing and attaching pypi attestation files to github releases
+- tag container images with the released commit instead of its parent
+- fail changelog check when git cannot compare with the base branch
+- use python instead of missing curl for the compose healthcheck
+- compile bytecode with the optimization level used at runtime
+- run mypy pre-commit hook on pyproject.toml changes
 
 ### Security
 

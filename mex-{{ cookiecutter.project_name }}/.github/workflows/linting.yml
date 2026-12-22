@@ -3,7 +3,6 @@ name: Linting
 on:
   push:
     branches: ["main"]
-    tags: ["**"]
   pull_request:
     types:
       - opened
@@ -35,20 +34,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Cache pre-commit
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        env:
-          cache-name: cache-pre-commit
-        with:
-          path: ~/.cache/pre-commit
-          {% raw %}key: ${{ env.cache-name }}-${{ hashFiles('.pre-commit-config.yaml') }}{% endraw %}
-          restore-keys: |
-            {% raw %}${{ env.cache-name }}-{% endraw %}
-
       - name: Setup python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "{{ cookiecutter.python_version_max }}"
+          {% raw %}python-version: ${{ matrix.python-version }}{% endraw %}
 
       - name: Cache uv and packages
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -57,12 +46,14 @@ jobs:
             ~/.local/bin/uv
             ~/.local/bin/uvx
             ~/.cache/uv
-          key: {% raw %}uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-${{ hashFiles('uv.lock') }}{% endraw %}
+          key: {% raw %}uv-${{ runner.os }}-${{ matrix.python-version }}-${{ hashFiles('Makefile') }}-${{ hashFiles('uv.lock') }}{% endraw %}
           restore-keys: |
-            {% raw %}uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-{% endraw %}
-            {% raw %}uv-${{ runner.os }}-{% endraw %}
+            {% raw %}uv-${{ runner.os }}-${{ matrix.python-version }}-${{ hashFiles('Makefile') }}-{% endraw %}
+            {% raw %}uv-${{ runner.os }}-${{ matrix.python-version }}-{% endraw %}
 
       - name: Install dependencies
+        env:
+          UV_LOCKED: "1"  # fail on outdated lock file instead of silently updating it
         run: |
           {% raw -%}
           echo ${{ matrix.python-version }} > .python-version

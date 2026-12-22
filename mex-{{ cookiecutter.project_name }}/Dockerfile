@@ -2,12 +2,14 @@
 
 FROM python:{{ cookiecutter.python_version_max }} AS builder
 
-COPY --from=ghcr.io/astral-sh/uv:0.13.12 /uv /uvx /bin/
+COPY --from=ghcr.io/astral-sh/uv:0.13.15 /uv /uvx /bin/
 
 WORKDIR /build
 
 # Compile bytecode for faster startup and ensure uv copies wheels instead of hardlinking across layers
 ENV UV_COMPILE_BYTECODE=1
+# Match the optimization level of the final stage, otherwise the bytecode is not used
+ENV PYTHONOPTIMIZE=1
 ENV UV_LINK_MODE=copy
 ENV UV_PYTHON_DOWNLOADS=0
 ENV UV_PROJECT_ENVIRONMENT=/app/.venv
