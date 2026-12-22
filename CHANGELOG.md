@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changes
 
+- renovate groups mex-common and mex-model updates into a single PR
+
 ### Deprecated
 
 ### Removed
